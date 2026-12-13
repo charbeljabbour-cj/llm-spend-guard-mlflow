@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    name: Lint, typecheck, tests, offline demo
+    runs-on: ubuntu-latest
+    env:
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.11
+        run: uv python install 3.11
+
+      - name: Sync core + dev dependencies
+        run: uv sync --extra dev
+
+      - name: Lint (ruff check)
+        run: uv run ruff check src tests
+
+      - name: Format check (ruff format)
+        run: uv run ruff format --check src tests
+
+      - name: Type check (mypy strict)
+        run: uv run mypy src
+
+      - name: Core tests (MLflow extra not installed)
+        run: uv run pytest -v
+
+      - name: Offline demo and reports smoke check
+        run: |
+          uv run spend-guard demo --db demo_spend.db --days 3
+          uv run spend-guard report top --by user --database-url sqlite:///demo_spend.db
+          uv run spend-guard prices --at 2026-12-01
+
+      - name: MLflow exporter test against a local tracking store
+        run: |
+          uv sync --extra dev --extra mlflow
+          uv run pytest -v tests/test_telemetry.py
+
+  terraform:
+    name: Terraform fmt and validate (AWS)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.10.5"
+
+      - name: Terraform format check
+        run: terraform fmt -check -recursive infra
+
+      - name: Validate AWS module
+        working-directory: infra/aws
+        run: |
+          terraform init -backend=false
+          terraform validate

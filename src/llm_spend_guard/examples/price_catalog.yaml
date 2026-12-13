@@ -1,0 +1,38 @@
+# ILLUSTRATIVE EXAMPLE PRICES ONLY.
+# These numbers are synthetic and do not reflect any provider's real price list.
+# Replace them with your negotiated rates before using the proxy for chargeback.
+catalog_version: "2026-12-01"
+currency: USD
+disclaimer: >-
+  Illustrative example prices for demos and tests. Not real provider pricing.
+unknown_model_policy: reject
+models:
+  - model: example-large-v2
+    kind: chat
+    aliases: [example-large]
+    prices:
+      - effective_from: 2026-01-01
+        input_per_1m: 5.00
+        output_per_1m: 15.00
+      - effective_from: 2026-10-01
+        input_per_1m: 4.00
+        output_per_1m: 12.00
+  - model: example-mini-v2
+    kind: chat
+    aliases: [example-mini]
+    prices:
+      - effective_from: 2026-01-01
+        input_per_1m: 0.30
+        output_per_1m: 1.20
+  - model: example-reasoning-v1
+    kind: chat
+    prices:
+      - effective_from: 2026-03-01
+        input_per_1m: 12.00
+        output_per_1m: 48.00
+  - model: example-embed-v1
+    kind: embedding
+    prices:
+      - effective_from: 2026-01-01
+        input_per_1m: 0.05
+        output_per_1m: 0.00

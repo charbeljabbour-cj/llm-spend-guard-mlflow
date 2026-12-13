@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-spend-guard-mlflow"
+version = "0.1.0"
+description = "OpenAI-compatible LLM proxy that enforces hierarchical spend budgets, reserves cost before each call, reconciles actual usage, and exports cost traces to OpenTelemetry and MLflow."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Charbel Jabbour" }]
+keywords = [
+    "llmops",
+    "finops",
+    "llm-gateway",
+    "openai-compatible",
+    "budget",
+    "mlflow",
+    "opentelemetry",
+    "fastapi",
+    "terraform",
+]
+dependencies = [
+    "fastapi>=0.115.0,<1.0.0",
+    "httpx>=0.27.0,<1.0.0",
+    "opentelemetry-api>=1.27.0,<2.0.0",
+    "opentelemetry-sdk>=1.27.0,<2.0.0",
+    "pydantic>=2.9.0,<3.0.0",
+    "pyyaml>=6.0.1,<7.0.0",
+    "sqlalchemy>=2.0.30,<3.0.0",
+    "uvicorn>=0.32.0,<1.0.0",
+]
+
+[project.optional-dependencies]
+mlflow = ["mlflow>=3.1.0,<4.0.0"]
+postgres = ["psycopg[binary]>=3.2.0,<4.0.0"]
+dev = [
+    "mypy>=1.11.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+    "types-PyYAML>=6.0.12",
+]
+
+[project.scripts]
+spend-guard = "llm_spend_guard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/llm_spend_guard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning:mlflow.*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+mypy_path = "src"
+packages = ["llm_spend_guard"]
+

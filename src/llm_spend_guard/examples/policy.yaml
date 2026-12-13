@@ -1,0 +1,53 @@
+# Example budget policy. All identifiers are synthetic.
+org_id: acme-demo
+# HTTP status returned on a hard block: 402 (Payment Required) or 429.
+block_status_code: 402
+
+budgets:
+  - scope: org
+    scope_id: acme-demo
+    period: monthly
+    limit_usd: 5000
+    soft_alert_ratio: 0.8
+  - scope: team
+    scope_id: data-science
+    period: monthly
+    limit_usd: 1200
+    soft_alert_ratio: 0.8
+  - scope: team
+    scope_id: support-tools
+    period: daily
+    limit_usd: 40
+    soft_alert_ratio: 0.75
+  - scope: project
+    scope_id: churn-model
+    period: monthly
+    limit_usd: 300
+  - scope: user
+    scope_id: alice
+    period: daily
+    limit_usd: 25
+    soft_alert_ratio: 0.8
+  - scope: user
+    scope_id: bob
+    period: daily
+    limit_usd: 5
+
+teams:
+  - team_id: data-science
+    allowed_models: [example-large-v2, example-mini-v2, example-reasoning-v1, example-embed-v1]
+    fallback:
+      when_utilization_at_least: 0.9
+      from_models: [example-large-v2, example-reasoning-v1]
+      to_model: example-mini-v2
+  - team_id: support-tools
+    allowed_models: [example-mini-v2, example-embed-v1]
+
+overrides:
+  - override_id: ovr-2026-12-quarter-close
+    budget_key: "team:data-science:monthly"
+    max_amount_usd: 250
+    approved_by: finops-lead
+    reason: Quarter close forecasting backfill approved in change ticket CHG-1001
+    created_at: 2026-12-01T00:00:00Z
+    expires_at: 2026-12-20T00:00:00Z

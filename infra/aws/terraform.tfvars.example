@@ -1,0 +1,5 @@
+aws_region         = "eu-west-1"
+environment        = "dev"
+availability_zones = ["eu-west-1a", "eu-west-1b"]
+container_image    = "registry.example.com/llm-spend-guard:0.1.0"
+upstream_base_url  = "https://llm-provider.example.com/v1"
